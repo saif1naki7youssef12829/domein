@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cold --  ˢᵃᶤᶠ ₉₁</title>
+<link rel="icon" type="image/svg" href="favicon.svg">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+            background: linear-gradient(135deg, rgba(255,0,128,0.1) 0%, rgba(138,43,226,0.1) 100%);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 3em;
+            background: linear-gradient(45deg, #ff0080, #8a2be2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 1.2em;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,0,128,0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255,0,128,0.3);
+            box-shadow: 0 10px 30px rgba(255,0,128,0.2);
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #ff0080;
+            margin-bottom: 5px;
+        }
+
+        .stat-change {
+            font-size: 0.9em;
+            color: #00ff00;
+        }
+
+        /* Queue Visualization */
+        .queue-container {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .queue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .queue-title {
+            font-size: 1.5em;
+            color: #ff0080;
+        }
+
+        .queue-info {
+            color: #888;
+        }
+
+        .queue-visual {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .token-block {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .token-available {
+            background: linear-gradient(135deg, #00ff00, #00aa00);
+            box-shadow: 0 2px 5px rgba(0,255,0,0.3);
+        }
+
+        .token-assigned {
+            background: linear-gradient(135deg, #ffaa00, #ff6600);
+            box-shadow: 0 2px 5px rgba(255,170,0,0.3);
+        }
+
+        .token-block:hover {
+            transform: scale(1.2);
+            z-index: 10;
+        }
+
+        /* Sessions Table */
+        .sessions-container {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .sessions-header {
+            font-size: 1.5em;
+            color: #ff0080;
+            margin-bottom: 20px;
+        }
+
+        .sessions-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .sessions-table th {
+            text-align: right;
+            padding: 15px;
+            background: rgba(255,0,128,0.1);
+            color: #ff0080;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+
+        .sessions-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            color: #ccc;
+        }
+
+        .sessions-table tr:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .session-id {
+            font-family: monospace;
+            font-size: 0.9em;
+            color: #8a2be2;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-bottom: 40px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: #888;
+        }
+
+        .progress-bar {
+            height: 30px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff0080, #8a2be2);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Live Activity */
+        .activity-container {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 40px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .activity-header {
+            font-size: 1.2em;
+            color: #ff0080;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .live-indicator {
+            width: 10px;
+            height: 10px;
+            background: #00ff00;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .activity-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            border-right: 3px solid #ff0080;
+            font-size: 0.9em;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .activity-time {
+            color: #888;
+            font-size: 0.8em;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px 0;
+            color: #666;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.3);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,0,128,0.5);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,0,128,0.7);
+        }
+
+        /* Loading */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #ff0080;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .sessions-table {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header fade-in">
+            <h1>Token Queue System</h1>
+            <div class="subtitle">Real-time Token Management Dashboard</div>
+        </div>
+
+        <div class="stats-grid fade-in">
+            <div class="stat-card">
+                <div class="stat-label">Total Tokens</div>
+                <div class="stat-value" id="total-tokens">
+                    <span class="loading"></span>
+                </div>
+                <div class="stat-change" id="total-change"></div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Available</div>
+                <div class="stat-value" id="available-tokens">
+                    <span class="loading"></span>
+                </div>
+                <div class="stat-change" id="available-change"></div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Assigned</div>
+                <div class="stat-value" id="assigned-tokens">
+                    <span class="loading"></span>
+                </div>
+                <div class="stat-change" id="assigned-change"></div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Throughput</div>
+                <div class="stat-value" id="throughput">
+                    <span class="loading"></span>
+                </div>
+                <div class="stat-change">tokens/min</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Avg Wait Time</div>
+                <div class="stat-value" id="avg-wait">
+                    <span class="loading"></span>
+                </div>
+                <div class="stat-change">seconds</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Active Sessions</div>
+                <div class="stat-value" id="sessions-count">
+                    <span class="loading"></span>
+                </div>
+                <div class="stat-change" id="sessions-change"></div>
+            </div>
+        </div>
+
+        <div class="progress-container fade-in">
+            <div class="progress-header">
+                <span>Queue Capacity</span>
+                <span id="queue-percentage">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill">
+                    <span id="progress-text"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="queue-container fade-in">
+            <div class="queue-header">
+                <div class="queue-title">Token Queue Visualization</div>
+                <div class="queue-info" id="queue-info">Loading...</div>
+            </div>
+            <div class="queue-visual" id="queue-visual"></div>
+        </div>
+
+        <div class="activity-container fade-in">
+            <div class="activity-header">
+                <span class="live-indicator"></span>
+                Live Activity Feed
+            </div>
+            <div id="activity-feed"></div>
+        </div>
+
+        <div class="sessions-container fade-in">
+            <div class="sessions-header">Active Sessions</div>
+            <table class="sessions-table">
+                <thead>
+                    <tr>
+                        <th>Session ID</th>
+                        <th>Tokens Added</th>
+                        <th>Duration</th>
+                        <th>Last Activity</th>
+                    </tr>
+                </thead>
+                <tbody id="sessions-tbody">
+                    <tr>
+                        <td colspan="4" style="text-align:center;">Loading sessions...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            <p>Token Queue System v1.0 | Server Status: <span id="server-status">Checking...</span></p>
+            <br>
+            <p style="font-size: 10px;">Free DNS by <a href="http://freedomain.one" target="_blank" style="color:#444; text-decoration:none;">FreeDomain.One</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_URL = window.location.origin;
+        const UPDATE_INTERVAL = 2000; // 2 seconds
+        const ACTIVITY_LIMIT = 10;
+
+        // State
+        let previousStats = null;
+        let activityLog = [];
+
+        // DOM Elements
+        const elements = {
+            totalTokens: document.getElementById('total-tokens'),
+            availableTokens: document.getElementById('available-tokens'),
+            assignedTokens: document.getElementById('assigned-tokens'),
+            throughput: document.getElementById('throughput'),
+            avgWait: document.getElementById('avg-wait'),
+            sessionsCount: document.getElementById('sessions-count'),
+            totalChange: document.getElementById('total-change'),
+            availableChange: document.getElementById('available-change'),
+            assignedChange: document.getElementById('assigned-change'),
+            sessionsChange: document.getElementById('sessions-change'),
+            queueInfo: document.getElementById('queue-info'),
+            queueVisual: document.getElementById('queue-visual'),
+            progressFill: document.getElementById('progress-fill'),
+            progressText: document.getElementById('progress-text'),
+            queuePercentage: document.getElementById('queue-percentage'),
+            sessionsTbody: document.getElementById('sessions-tbody'),
+            activityFeed: document.getElementById('activity-feed'),
+            serverStatus: document.getElementById('server-status')
+        };
+
+        // Utility Functions
+        function formatNumber(num) {
+            return new Intl.NumberFormat('en-US').format(num);
+        }
+
+        function formatChange(current, previous) {
+            if (!previous) return '';
+            const diff = current - previous;
+            if (diff === 0) return '';
+            const sign = diff > 0 ? '+' : '';
+            return `${sign}${diff}`;
+        }
+
+        function addActivity(message) {
+            const time = new Date().toLocaleTimeString();
+            activityLog.unshift({ message, time });
+            
+            if (activityLog.length > ACTIVITY_LIMIT) {
+                activityLog = activityLog.slice(0, ACTIVITY_LIMIT);
+            }
+            
+            updateActivityFeed();
+        }
+
+        function updateActivityFeed() {
+            elements.activityFeed.innerHTML = activityLog.map(item => `
+                <div class="activity-item">
+                    <span class="activity-time">${item.time}</span> - ${item.message}
+                </div>
+            `).join('');
+        }
+
+        // Update Stats
+        async function updateStats() {
+            try {
+                const response = await fetch(`${API_URL}/stats`);
+                const data = await response.json();
+
+                // Update numbers with changes
+                elements.totalTokens.textContent = formatNumber(data.queue.total);
+                elements.availableTokens.textContent = formatNumber(data.queue.available);
+                elements.assignedTokens.textContent = formatNumber(data.queue.assigned);
+                elements.throughput.textContent = formatNumber(data.throughput);
+                elements.avgWait.textContent = data.avgWaitTime;
+                elements.sessionsCount.textContent = formatNumber(data.sessions);
+
+                // Show changes
+                if (previousStats) {
+                    elements.totalChange.textContent = formatChange(data.queue.total, previousStats.queue.total);
+                    elements.availableChange.textContent = formatChange(data.queue.available, previousStats.queue.available);
+                    elements.assignedChange.textContent = formatChange(data.queue.assigned, previousStats.queue.assigned);
+                    elements.sessionsChange.textContent = formatChange(data.sessions, previousStats.sessions);
+
+                    // Log significant changes
+                    if (data.queue.total > previousStats.queue.total) {
+                        addActivity(`New token added to queue`);
+                    }
+                    if (data.queue.assigned > previousStats.queue.assigned) {
+                        addActivity(`Token assigned from queue`);
+                    }
+                }
+
+                // Update progress bar
+                const percentage = data.queue.total > 0 
+                    ? Math.round((data.queue.available / data.queue.total) * 100)
+                    : 0;
+                elements.progressFill.style.width = `${percentage}%`;
+                elements.progressText.textContent = `${data.queue.available} / ${data.queue.total}`;
+                elements.queuePercentage.textContent = `${percentage}%`;
+
+                // Update queue info
+                elements.queueInfo.textContent = `Oldest: ${data.queue.oldest}s | Newest: ${data.queue.newest}s`;
+
+                // Update queue visualization
+                updateQueueVisualization(data.queue);
+
+                previousStats = data;
+            } catch (error) {
+                console.error('Error updating stats:', error);
+                elements.serverStatus.textContent = 'Error';
+                elements.serverStatus.style.color = '#ff0000';
+            }
+        }
+
+        // Update Queue Visualization
+        function updateQueueVisualization(queue) {
+            const blocks = [];
+            const maxBlocks = 50;
+            const total = Math.min(queue.total, maxBlocks);
+
+            for (let i = 0; i < total; i++) {
+                const isAssigned = i >= queue.available;
+                blocks.push(`
+                    <div class="token-block ${isAssigned ? 'token-assigned' : 'token-available'}" 
+                         title="${isAssigned ? 'Assigned' : 'Available'}"></div>
+                `);
+            }
+
+            if (queue.total > maxBlocks) {
+                blocks.push(`<div style="color: #888; padding: 5px;">+${queue.total - maxBlocks} more...</div>`);
+            }
+
+            elements.queueVisual.innerHTML = blocks.join('');
+        }
+
+        // Update Sessions
+        async function updateSessions() {
+            try {
+                const response = await fetch(`${API_URL}/sessions`);
+                const data = await response.json();
+
+                if (data.sessions.length === 0) {
+                    elements.sessionsTbody.innerHTML = `
+                        <tr>
+                            <td colspan="4" style="text-align:center; color: #888;">No active sessions</td>
+                        </tr>
+                    `;
+                } else {
+                    elements.sessionsTbody.innerHTML = data.sessions.map(session => `
+                        <tr>
+                            <td><span class="session-id">${session.sessionId}</span></td>
+                            <td>${session.tokens}</td>
+                            <td>${session.duration}</td>
+                            <td>${session.lastActivity}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error updating sessions:', error);
+            }
+        }
+
+        // Check Server Health
+        async function checkHealth() {
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.json();
+                
+                elements.serverStatus.textContent = data.status;
+                elements.serverStatus.style.color = data.status === 'healthy' ? '#00ff00' : '#ffaa00';
+            } catch (error) {
+                elements.serverStatus.textContent = 'Offline';
+                elements.serverStatus.style.color = '#ff0000';
+            }
+        }
+
+        // Initialize
+        async function init() {
+            addActivity('Dashboard initialized');
+            await updateStats();
+            await updateSessions();
+            await checkHealth();
+
+            // Set up intervals
+            setInterval(updateStats, UPDATE_INTERVAL);
+            setInterval(updateSessions, 5000);
+            setInterval(checkHealth, 10000);
+        }
+
+        // Start
+        init();
+    </script>
+</body>
+</html>
